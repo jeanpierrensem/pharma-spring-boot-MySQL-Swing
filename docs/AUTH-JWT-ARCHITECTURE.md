@@ -285,13 +285,37 @@ Variable d'environnement optionnelle : `OFFICINE_API_BASE_URL=http://localhost:9
 
 - BCrypt (`PasswordEncoder`)
 - JWT stateless (access + refresh)
-- Rate limiting login (5 tentatives / 5 min)
+- Rate limiting login par login+IP (10 échecs / 5 min, Redis) — garde-fou large, volontairement au-dessus du seuil de verrouillage
+- Verrouillage de compte après échecs répétés (voir ci-dessous)
 - Audit logs (`AUTH_AUDIT_LOG`)
 - Validation mot de passe fort + email
 - `@PreAuthorize` sur zones admin/user
 - Migration automatique mots de passe legacy en clair → BCrypt au login
 - Remember Me (refresh token longue durée)
 - Route guards JavaFX (`RouteGuard`)
+
+---
+
+## Verrouillage de compte
+
+Après **3 échecs de connexion consécutifs** (`officine.security.lockout.max-attempts`), le compte est verrouillé :
+
+| Verrouillage | Durée (`officine.security.lockout.durations-minutes=15,60,1440`) |
+|---|---|
+| 1er | 15 min |
+| 2e | 60 min |
+| 3e et suivants | 24 h |
+
+- Le compteur est **par compte**, en base (`APP_USER.FAILED_LOGIN_ATTEMPTS`, `LOCKED_UNTIL`, `LOCK_COUNT`) : il vaut pour toutes les IP et survit aux redémarrages.
+- Pendant le verrou, `POST /api/auth/login` répond **HTTP 423** avec `{"status":423,"error":"Locked","message":"…","retryAfterSeconds":N}` et l'en-tête `Retry-After`. L'authentification n'est pas tentée (le mot de passe n'est pas évalué).
+- Le verrou expire seul ; le compteur d'échecs repart alors de zéro, mais `LOCK_COUNT` est conservé : un nouveau verrouillage dure plus longtemps. Une **connexion réussie** remet tout à zéro.
+- Un administrateur (droit `nav.access.users.manage`) peut lever le verrou : `POST /api/users/{id}/unlock` (bouton « Déverrouiller le compte » dans Sécurité › Utilisateurs). Cela remet aussi l'escalade à zéro.
+- `GET /api/users` expose `locked` et `lockedUntil`.
+- Audit (`AUTH_AUDIT_LOG`) : `LOGIN_FAILURE` à chaque échec, `ACCOUNT_LOCKED` au moment du verrouillage.
+- Les sessions déjà ouvertes (jetons valides) ne sont pas coupées par un verrouillage : seule la **nouvelle** connexion est refusée.
+- Migration prod (`ddl-auto=validate`) : `scripts/mysql-account-lockout.sql`.
+
+Compromis connu : un attaquant qui connaît un login peut verrouiller ce compte (déni de service ciblé). Les durées croissantes et le déblocage administrateur limitent l'impact ; l'administrateur n'est pas exempté (le verrou expire de lui-même).
 
 ---
 

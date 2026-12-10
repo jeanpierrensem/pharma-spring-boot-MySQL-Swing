@@ -75,6 +75,19 @@ public class RestExceptionHandler {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
     }
 
+    @ExceptionHandler(AccountLockedException.class)
+    public ResponseEntity<ApiErrorResponse> handleAccountLocked(AccountLockedException ex) {
+        ApiErrorResponse body = ApiErrorResponse.builder()
+                .status(HttpStatus.LOCKED.value())
+                .error("Locked")
+                .message(ex.getMessage())
+                .retryAfterSeconds(ex.getRetryAfterSeconds())
+                .build();
+        return ResponseEntity.status(HttpStatus.LOCKED)
+                .header(HttpHeaders.RETRY_AFTER, String.valueOf(ex.getRetryAfterSeconds()))
+                .body(body);
+    }
+
     @ExceptionHandler(BadCredentialsException.class)
     public ResponseEntity<ApiErrorResponse> handleBadCredentials(BadCredentialsException ex) {
         ApiErrorResponse body = ApiErrorResponse.builder()

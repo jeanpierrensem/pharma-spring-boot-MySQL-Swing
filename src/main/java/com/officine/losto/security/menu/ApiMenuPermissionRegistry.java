@@ -16,6 +16,7 @@ public final class ApiMenuPermissionRegistry {
 			r(null, "/api/menus/**", "nav.access.main", ApiMenuPermissionRule.MatchMode.SCREEN),
 			r(HttpMethod.POST, "/api/users/export/pdf", "nav.access.users.export", ApiMenuPermissionRule.MatchMode.EXACT),
 			r(HttpMethod.POST, "/api/users/print/pdf", "nav.access.users.print", ApiMenuPermissionRule.MatchMode.EXACT),
+			r(HttpMethod.POST, "/api/users/*/unlock", "nav.access.users.manage", ApiMenuPermissionRule.MatchMode.EXACT),
 			r(HttpMethod.DELETE, "/api/users/*", "nav.access.users.delete", ApiMenuPermissionRule.MatchMode.EXACT),
 			r(null, "/api/users/**", "nav.access.users", ApiMenuPermissionRule.MatchMode.SCREEN),
 

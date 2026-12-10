@@ -116,6 +116,8 @@ public class DtoMapper {
                 .email(u.getEmail())
                 .group(g == null ? null : ref(g.getId(), g.getName(), g.getDescription()))
                 .profilePhotoUrl(photoUrl)
+                .locked(u.getLockedUntil() != null && u.getLockedUntil().isAfter(java.time.Instant.now()))
+                .lockedUntil(u.getLockedUntil() != null && u.getLockedUntil().isAfter(java.time.Instant.now()) ? u.getLockedUntil() : null)
                 .build();
     }
 

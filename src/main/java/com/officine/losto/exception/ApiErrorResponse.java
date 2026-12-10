@@ -15,6 +15,8 @@ public class ApiErrorResponse {
     private String error;
     private String message;
     private List<FieldViolation> fieldErrors;
+    /** Renseigné pour un compte verrouillé (HTTP 423) : secondes avant de pouvoir réessayer. */
+    private Long retryAfterSeconds;
 
     @Data
     @Builder

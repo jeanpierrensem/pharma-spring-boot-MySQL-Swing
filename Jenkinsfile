@@ -59,12 +59,12 @@ pipeline {
         // }
     }
 
-   /*  post {
+     post {
         failure {
             echo 'Build échoué — voir les logs ci-dessus.'
         }
         always {
             cleanWs()
         }
-    } */
+    }
 }

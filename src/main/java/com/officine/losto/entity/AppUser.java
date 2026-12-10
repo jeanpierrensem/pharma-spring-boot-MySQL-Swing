@@ -45,6 +45,18 @@ public final class AppUser extends AbstractEntity {
     @lombok.Builder.Default
     private Boolean enabled = true;
 
+    /** Échecs de connexion consécutifs depuis le dernier succès ou le dernier verrouillage. */
+    @Column(name = "FAILED_LOGIN_ATTEMPTS")
+    private Integer failedLoginAttempts;
+
+    /** Fin du verrouillage (null = compte non verrouillé). */
+    @Column(name = "LOCKED_UNTIL")
+    private Instant lockedUntil;
+
+    /** Nombre de verrouillages successifs : sert à allonger la durée (remis à 0 après une connexion réussie). */
+    @Column(name = "LOCK_COUNT")
+    private Integer lockCount;
+
     @Column(name = "CREATED_AT", nullable = false, updatable = false)
     private Instant createdAt;
 

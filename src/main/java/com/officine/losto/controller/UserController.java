@@ -82,6 +82,12 @@ public class UserController {
         return dtoMapper.toUserResponse(userService.update(dtoMapper.toAppUser(dto)));
     }
 
+    /** Lève le verrouillage d'un compte (droit nav.access.users.manage). */
+    @PostMapping("/{id}/unlock")
+    public AppUserResponseDto unlock(@PathVariable long id) {
+        return dtoMapper.toUserResponse(userService.unlock(id));
+    }
+
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable long id) {
         var user = userService.loadById(id);

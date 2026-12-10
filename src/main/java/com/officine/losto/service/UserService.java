@@ -13,4 +13,7 @@ public interface UserService extends IService<AppUser> {
      * Users matching {@code ids} in the same order; entries with no matching row are skipped.
      */
     List<AppUser> findAllByIdsInOrder(List<Long> ids);
+
+    /** Lève le verrouillage de compte (échecs de connexion répétés). */
+    AppUser unlock(long userId);
 }

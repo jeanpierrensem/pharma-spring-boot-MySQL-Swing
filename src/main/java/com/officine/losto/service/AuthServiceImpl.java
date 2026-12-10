@@ -1,6 +1,8 @@
 package com.officine.losto.service;
 
 import com.officine.losto.config.JwtProperties;
+import com.officine.losto.exception.AccountLockedException;
+import com.officine.losto.security.AccountLockoutService;
 import com.officine.losto.dto.auth.CurrentUserResponseDto;
 import com.officine.losto.dto.auth.JwtAuthResponseDto;
 import com.officine.losto.dto.auth.LoginRequestDto;
@@ -45,13 +47,15 @@ public class AuthServiceImpl implements AuthService {
 	private final JwtService jwtService;
 	private final JwtProperties jwtProperties;
 	private final LoginRateLimiter loginRateLimiter;
+	private final AccountLockoutService lockoutService;
 	private final DtoMapper dtoMapper;
 	private final MenuPermissionService menuPermissionService;
 
 	public AuthServiceImpl(UserRepo userRepo, GroupRepo groupRepo, RefreshTokenRepo refreshTokenRepo,
 			AuthAuditLogRepo authAuditLogRepo, PasswordEncoder passwordEncoder,
 			AuthenticationManager authenticationManager, JwtService jwtService, JwtProperties jwtProperties,
-			LoginRateLimiter loginRateLimiter, DtoMapper dtoMapper, MenuPermissionService menuPermissionService) {
+			LoginRateLimiter loginRateLimiter, AccountLockoutService lockoutService, DtoMapper dtoMapper,
+			MenuPermissionService menuPermissionService) {
 		this.userRepo = userRepo;
 		this.groupRepo = groupRepo;
 		this.refreshTokenRepo = refreshTokenRepo;
@@ -61,6 +65,7 @@ public class AuthServiceImpl implements AuthService {
 		this.jwtService = jwtService;
 		this.jwtProperties = jwtProperties;
 		this.loginRateLimiter = loginRateLimiter;
+		this.lockoutService = lockoutService;
 		this.dtoMapper = dtoMapper;
 		this.menuPermissionService = menuPermissionService;
 	}
@@ -90,13 +95,28 @@ public class AuthServiceImpl implements AuthService {
 		return buildAuthResponse(saved, false);
 	}
 
+	/**
+	 * {@code noRollbackFor} : les exceptions renvoyées au client (identifiants faux, compte verrouillé) ne doivent
+	 * pas annuler la transaction, sinon le compteur d'échecs et le journal d'audit seraient perdus.
+	 */
 	@Override
-	@Transactional
+	@Transactional(noRollbackFor = { BadCredentialsException.class, DisabledException.class,
+			AccountLockedException.class, IllegalArgumentException.class })
 	public JwtAuthResponseDto login(LoginRequestDto request, String clientIp) {
 		String rateLimitKey = request.getUsername() + "|" + clientIp;
 		if (loginRateLimiter.isBlocked(rateLimitKey)) {
 			audit("LOGIN_FAILURE", request.getUsername(), clientIp, "Trop de tentatives");
 			throw new IllegalArgumentException("Trop de tentatives de connexion. Réessayez dans quelques minutes.");
+		}
+		Instant now = Instant.now();
+		// Compte verrouillé : on ne tente même pas l'authentification (ne révèle pas si le mot de passe était bon).
+		AppUser candidate = userRepo.findOptionalByLogin(request.getUsername()).orElse(null);
+		if (candidate != null) {
+			long remaining = lockoutService.remainingLockSeconds(candidate, now);
+			if (remaining > 0) {
+				audit("LOGIN_FAILURE", request.getUsername(), clientIp, "Compte verrouillé");
+				throw new AccountLockedException(candidate.getLockedUntil(), remaining);
+			}
 		}
 		try {
 			Authentication authentication = authenticationManager.authenticate(
@@ -104,11 +124,18 @@ public class AuthServiceImpl implements AuthService {
 			OfficineUserDetails principal = (OfficineUserDetails) authentication.getPrincipal();
 			AppUser user = principal.getAppUser();
 			loginRateLimiter.reset(rateLimitKey);
+			lockoutService.registerSuccess(user);
 			audit("LOGIN_SUCCESS", user.getLogin(), clientIp, "Connexion réussie");
 			return buildAuthResponse(user, request.isRememberMe());
 		} catch (BadCredentialsException | DisabledException ex) {
 			loginRateLimiter.recordFailure(rateLimitKey);
 			audit("LOGIN_FAILURE", request.getUsername(), clientIp, ex.getMessage());
+			var lockSeconds = lockoutService.registerFailure(request.getUsername(), now);
+			if (lockSeconds.isPresent()) {
+				audit("ACCOUNT_LOCKED", request.getUsername(), clientIp, "Verrouillage après échecs répétés");
+				AppUser locked = userRepo.findOptionalByLogin(request.getUsername()).orElse(null);
+				throw new AccountLockedException(locked == null ? null : locked.getLockedUntil(), lockSeconds.get());
+			}
 			throw new BadCredentialsException("Login ou mot de passe incorrect");
 		}
 	}

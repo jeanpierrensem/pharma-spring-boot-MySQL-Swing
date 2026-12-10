@@ -29,7 +29,12 @@ import org.springframework.stereotype.Component;
 @Component
 public class LoginRateLimiter {
 
-	private static final int MAX_ATTEMPTS = 2;
+	/**
+	 * Garde-fou par login+IP, volontairement plus large que le verrouillage de compte
+	 * ({@code officine.security.lockout.max-attempts}) : sinon il bloquerait avant que le compte ne se verrouille
+	 * et l'utilisateur ne verrait jamais le message de verrouillage.
+	 */
+	private static final int MAX_ATTEMPTS = 10;
 	private static final Duration WINDOW = Duration.ofSeconds(300);
 	private static final String KEY_PREFIX = "officine:login-rate-limit:";
 

@@ -5,6 +5,8 @@ import com.officine.losto.security.*;
 import org.springframework.data.jpa.repository.*;
 import org.springframework.data.repository.query.*;
 
+import jakarta.persistence.LockModeType;
+
 import java.util.*;
 
 public interface UserRepo extends JpaRepository<AppUser, Long> {
@@ -14,6 +16,11 @@ public interface UserRepo extends JpaRepository<AppUser, Long> {
     default Optional<AppUser> findOptionalByLogin(String login) {
         return findFirstByLoginOrderByIdAsc(LoginNormalizer.normalize(login));
     }
+
+    /** Lecture avec verrou d'écriture : sérialise les échecs concurrents pour que le compteur reste exact. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT u FROM AppUser u WHERE u.login = :login")
+    Optional<AppUser> findByLoginForUpdate(@Param("login") String login);
 
     @Query("SELECT u FROM AppUser u LEFT JOIN FETCH u.group g LEFT JOIN FETCH g.menus WHERE u.login = :login")
     Optional<AppUser> findWithGroupMenusByLogin(@Param("login") String login);

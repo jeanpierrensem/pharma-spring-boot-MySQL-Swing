@@ -12,8 +12,11 @@ import java.util.stream.*;
 public class UserServiceImpl implements UserService {
     private final UserRepo userRepo;
     private final UserPhotoStorageService userPhotoStorageService;
+    private final com.officine.losto.security.AccountLockoutService lockoutService;
 
-    public UserServiceImpl(UserRepo userRepo, UserPhotoStorageService userPhotoStorageService) {
+    public UserServiceImpl(UserRepo userRepo, UserPhotoStorageService userPhotoStorageService,
+            com.officine.losto.security.AccountLockoutService lockoutService) {
+        this.lockoutService = lockoutService;
         this.userRepo = userRepo;
         this.userPhotoStorageService = userPhotoStorageService;
     }
@@ -93,5 +96,10 @@ public class UserServiceImpl implements UserService {
             }
         }
         return ordered;
+    }
+
+    @Override
+    public AppUser unlock(long userId) {
+        return lockoutService.unlock(userId);
     }
 }
