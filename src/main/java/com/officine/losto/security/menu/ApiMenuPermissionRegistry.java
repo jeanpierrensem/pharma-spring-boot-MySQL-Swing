@@ -127,7 +127,35 @@ public final class ApiMenuPermissionRegistry {
 			r(HttpMethod.GET, "/api/**", MenuSecurityCatalog.NavRoots.REFERENTIAL, ApiMenuPermissionRule.MatchMode.SCREEN)
 	);
 
+	/**
+	 * Listes de référence lues par de nombreux écrans (listes déroulantes des formulaires) :
+	 * leur lecture (GET) est ouverte à tout utilisateur authentifié. Les écritures restent
+	 * soumises aux règles nav.referential.masterdata.* ci-dessus.
+	 */
+	private static final List<String> OPEN_READ_PATTERNS = List.of(
+			"/api/categories/**",
+			"/api/drug-types/**",
+			"/api/sections/**",
+			"/api/thresholds/**",
+			"/api/forms/**",
+			"/api/packagings/**"
+	);
+
 	private ApiMenuPermissionRegistry() {
+	}
+
+	/** Lecture ouverte à tout utilisateur authentifié (listes de référence). */
+	public static boolean isOpenRead(HttpMethod method, String path) {
+		if (method != HttpMethod.GET) {
+			return false;
+		}
+		for (String pattern : OPEN_READ_PATTERNS) {
+			if (new ApiMenuPermissionRule(HttpMethod.GET, pattern, "", ApiMenuPermissionRule.MatchMode.EXACT)
+					.matches(method, path)) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	public static List<ApiMenuPermissionRule> rules() {

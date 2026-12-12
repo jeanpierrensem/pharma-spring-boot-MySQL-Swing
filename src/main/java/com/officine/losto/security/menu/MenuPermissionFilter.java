@@ -8,7 +8,6 @@ import java.io.IOException;
 import java.util.Set;
 import org.springframework.http.HttpMethod;
 import org.springframework.lang.NonNull;
-import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
@@ -56,6 +55,10 @@ public class MenuPermissionFilter extends OncePerRequestFilter {
 
 		HttpMethod method = HttpMethod.valueOf(request.getMethod());
 		String path = request.getRequestURI();
+		if (ApiMenuPermissionRegistry.isOpenRead(method, path)) {
+			filterChain.doFilter(request, response);
+			return;
+		}
 		ApiMenuPermissionRule rule = resolveRule(method, path);
 		if (rule == null) {
 			filterChain.doFilter(request, response);
@@ -68,7 +71,19 @@ public class MenuPermissionFilter extends OncePerRequestFilter {
 			case SCREEN -> menuPermissionService.hasApiScreenAccess(explicit, rule.pathCode(), method);
 		};
 		if (!ok) {
-			throw new AccessDeniedException("Accès refusé pour " + method + " " + path + " (requis: " + rule.pathCode() + ")");
+			// Réponse 403 propre : une exception levée dans un filtre remonte jusqu'à Tomcat
+			// (page d'erreur, 500/401) et le client l'interprète comme une session expirée.
+			String message = "Accès refusé pour " + method + " " + path + " (requis: " + rule.pathCode() + ")";
+			logger.warn(message);
+			if (!response.isCommitted()) {
+				response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+				response.setCharacterEncoding("UTF-8");
+				response.setContentType("application/json");
+				response.getWriter().write("{\"status\":403,\"error\":\"Forbidden\",\"message\":\""
+						+ message.replace("\\", "\\\\").replace("\"", "\\\"") + "\",\"path\":\""
+						+ path.replace("\"", "\\\"") + "\"}");
+			}
+			return;
 		}
 		filterChain.doFilter(request, response);
 	}
