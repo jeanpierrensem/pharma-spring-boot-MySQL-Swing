@@ -29,4 +29,8 @@ public final class Provider extends AbstractEntity {
 
     @Column(name = "PHONE_NUMBER")
     private String phoneNumber;
+
+    /** Délai de livraison habituel (jours) ; null = délai par défaut du réapprovisionnement. */
+    @Column(name = "LEAD_TIME_DAYS")
+    private Integer leadTimeDays;
 }

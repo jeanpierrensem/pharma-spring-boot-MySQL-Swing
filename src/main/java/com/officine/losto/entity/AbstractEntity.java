@@ -26,7 +26,7 @@ import java.io.*;
 @NoArgsConstructor
 @Data
 public sealed abstract class AbstractEntity implements Serializable
-		permits AffectationVendeur, AppGroup, AppUser, AuthAuditLog, Batch, BonCommandeInterne, Category, DrugType, Form, LigneBonCommandeInterne, MagasinCentral, Menu, MouvementStock, Orders, OrdersDetails, Packaging, PointDeVente, Product, Provider, ReceiptDetails, RefreshToken, Section, Sell, SellDetails, Site, SnapshotIndicateur, StockCentral, StockPdv, Threshold
+		permits AffectationVendeur, AppGroup, AppUser, AuthAuditLog, Batch, BonCommandeInterne, Category, DrugType, Form, LigneBonCommandeInterne, MagasinCentral, Menu, MouvementStock, Orders, OrdersDetails, Packaging, PointDeVente, Product, Provider, ReceiptDetails, RefreshToken, Section, Sell, SellDetails, Site, SnapshotIndicateur, StockCentral, StockPdv, StockPdvLot, RetourFournisseur, LigneRetourFournisseur, Threshold
 
 {
 	@Id

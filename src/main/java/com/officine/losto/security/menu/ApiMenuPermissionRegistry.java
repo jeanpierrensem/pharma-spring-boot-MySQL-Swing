@@ -64,6 +64,7 @@ public final class ApiMenuPermissionRegistry {
 			r(null, "/api/products/**", "nav.approvisionnement.products", ApiMenuPermissionRule.MatchMode.SCREEN),
 			r(HttpMethod.DELETE, "/api/orders/*", "nav.approvisionnement.orders.delete", ApiMenuPermissionRule.MatchMode.EXACT),
 			r(null, "/api/orders/**", "nav.approvisionnement.orders", ApiMenuPermissionRule.MatchMode.SCREEN),
+			r(null, "/api/reappro/**", "nav.approvisionnement.reorder", ApiMenuPermissionRule.MatchMode.SCREEN),
 			r(null, "/api/order-details/**", "nav.approvisionnement.orders", ApiMenuPermissionRule.MatchMode.SCREEN),
 			r(HttpMethod.DELETE, "/api/receipt-details/*", "nav.approvisionnement.receipts.delete",
 					ApiMenuPermissionRule.MatchMode.EXACT),
@@ -84,6 +85,7 @@ public final class ApiMenuPermissionRegistry {
 			r(HttpMethod.POST, "/api/stock-central", "nav.stock.central.manage", ApiMenuPermissionRule.MatchMode.EXACT),
 			r(HttpMethod.PUT, "/api/stock-central", "nav.stock.central.manage", ApiMenuPermissionRule.MatchMode.EXACT),
 			r(null, "/api/stock-central/**", "nav.stock.central", ApiMenuPermissionRule.MatchMode.SCREEN),
+			r(HttpMethod.POST, "/api/stock-pdv/lots/rebuild", "nav.stock.pdv.adjust", ApiMenuPermissionRule.MatchMode.EXACT),
 			r(HttpMethod.POST, "/api/stock-pdv/adjust-disponible", "nav.stock.pdv.adjust", ApiMenuPermissionRule.MatchMode.EXACT),
 			r(HttpMethod.DELETE, "/api/stock-pdv/*", "nav.stock.pdv.delete", ApiMenuPermissionRule.MatchMode.EXACT),
 			r(HttpMethod.POST, "/api/stock-pdv", "nav.stock.pdv.manage", ApiMenuPermissionRule.MatchMode.EXACT),
@@ -103,6 +105,19 @@ public final class ApiMenuPermissionRegistry {
 			r(HttpMethod.PUT, "/api/bons-commande-interne", "nav.stock.pdv.internal_orders.manage",
 					ApiMenuPermissionRule.MatchMode.EXACT),
 			r(null, "/api/bons-commande-interne/**", "nav.stock.pdv.internal_orders", ApiMenuPermissionRule.MatchMode.SCREEN),
+
+			// --- Retours fournisseur ---
+			r(HttpMethod.POST, "/api/retours-fournisseur/*/valider", "nav.stock.returns.validate",
+					ApiMenuPermissionRule.MatchMode.EXACT),
+			r(HttpMethod.POST, "/api/retours-fournisseur/*/annuler", "nav.stock.returns.manage",
+					ApiMenuPermissionRule.MatchMode.EXACT),
+			r(HttpMethod.DELETE, "/api/retours-fournisseur/*", "nav.stock.returns.manage",
+					ApiMenuPermissionRule.MatchMode.EXACT),
+			r(HttpMethod.PUT, "/api/retours-fournisseur/*", "nav.stock.returns.manage",
+					ApiMenuPermissionRule.MatchMode.EXACT),
+			r(HttpMethod.POST, "/api/retours-fournisseur", "nav.stock.returns.manage",
+					ApiMenuPermissionRule.MatchMode.EXACT),
+			r(null, "/api/retours-fournisseur/**", "nav.stock.returns", ApiMenuPermissionRule.MatchMode.SCREEN),
 
 			// --- Pilotage / dashboard ---
 			r(null, "/api/dashboard/**", "nav.pilotage.dashboard", ApiMenuPermissionRule.MatchMode.SCREEN),

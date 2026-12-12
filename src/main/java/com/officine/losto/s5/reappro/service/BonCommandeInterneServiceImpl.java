@@ -45,6 +45,7 @@ public class BonCommandeInterneServiceImpl {
 	private final StockPdvRepository stockPdvRepository;
 	private final MouvementStockRepository mouvementStockRepository;
 	private final BatchRepo batchRepo;
+	private final com.officine.losto.s7.stocks.lots.StockPdvLotService stockPdvLotService;
 	private final BonCommandeInterneWarehouseAuthPolicy warehouseAuthPolicy;
 
 	@Transactional(readOnly = true)
@@ -370,6 +371,8 @@ public class BonCommandeInterneServiceImpl {
 									+ product.getId()
 									+ " lot "
 									+ lotLabel));
+			// Le lot suit la marchandise jusqu'au point de vente (alertes de péremption, ventes FEFO).
+			stockPdvLotService.credit(pdv, product, batch, qty);
 		}
 
 		StockPdv stockPdv =

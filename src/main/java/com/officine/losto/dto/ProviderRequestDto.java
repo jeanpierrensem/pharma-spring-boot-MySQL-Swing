@@ -28,4 +28,8 @@ public class ProviderRequestDto {
     @Email
     @Size(max = 255)
     private String email;
+
+    @jakarta.validation.constraints.Min(0)
+    @jakarta.validation.constraints.Max(90)
+    private Integer leadTimeDays;
 }

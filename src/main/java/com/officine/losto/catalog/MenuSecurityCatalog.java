@@ -145,7 +145,9 @@ public final class MenuSecurityCatalog {
 										new Node("nav.approvisionnement.receipts.manage", "Ajouter/Modifier",
 												"Saisie et mise à jour des réceptions", 2, 0),
 										new Node("nav.approvisionnement.receipts.delete", "Supprimer",
-												"Suppression de lignes de réception", 2, 1)))));
+												"Suppression de lignes de réception", 2, 1))),
+						new Node("nav.approvisionnement.reorder", "Réappro suggéré",
+								"Suggestions de commande calculées d'après les ventes et le stock", 1, 3)));
 	}
 
 	private static Node salesRoot() {
@@ -215,7 +217,13 @@ public final class MenuSecurityCatalog {
 						new Node("nav.stock.movements", "Mouvements",
 								"Journal des mouvements de stock", 1, 2, List.of(
 										new Node("nav.stock.movements.read", "Consulter",
-												"Consultation filtrée des mouvements", 2, 0)))));
+												"Consultation filtrée des mouvements", 2, 0))),
+						new Node("nav.stock.returns", "Retours fournisseur",
+								"Documents de retour de marchandises aux fournisseurs", 1, 3, List.of(
+										new Node("nav.stock.returns.manage", "Créer/Annuler",
+												"Création, annulation et suppression de retours en brouillon", 2, 0),
+										new Node("nav.stock.returns.validate", "Valider",
+												"Validation d’un retour : sortie effective du stock", 2, 1)))));
 	}
 
 	private static Node pilotageRoot() {

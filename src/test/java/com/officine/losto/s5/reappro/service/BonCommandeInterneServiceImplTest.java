@@ -57,6 +57,9 @@ class BonCommandeInterneServiceImplTest {
 	@Mock
 	private BonCommandeInterneWarehouseAuthPolicy warehouseAuthPolicy;
 
+	@Mock
+	private com.officine.losto.s7.stocks.lots.StockPdvLotService stockPdvLotService;
+
 	@InjectMocks
 	private BonCommandeInterneServiceImpl service;
 

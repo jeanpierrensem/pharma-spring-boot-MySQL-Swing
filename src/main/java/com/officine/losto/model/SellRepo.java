@@ -21,6 +21,15 @@ public interface SellRepo extends JpaRepository<Sell, Long>, JpaSpecificationExe
     })
     Sell findByNumber(String number);
 
+    /** Tickets d'une période avec leur point de vente (détection d'anomalies). */
+    @org.springframework.data.jpa.repository.Query("""
+            select s from Sell s left join fetch s.pointDeVente
+            where s.dateVente between :from and :to
+            """)
+    List<Sell> findBetween(
+            @org.springframework.data.repository.query.Param("from") java.time.LocalDate from,
+            @org.springframework.data.repository.query.Param("to") java.time.LocalDate to);
+
     boolean existsByNumber(String number);
 
     @EntityGraph(type = org.springframework.data.jpa.repository.EntityGraph.EntityGraphType.LOAD, attributePaths = {

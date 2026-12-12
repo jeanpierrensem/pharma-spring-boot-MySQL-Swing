@@ -42,7 +42,9 @@ public final class MenuImplicitPermissionCatalog {
 					MenuSecurityCatalog.NavRoots.STOCK),
 
 			// --- Référentiel (formulaires produits, commandes, stock) ---
-			grant("nav.referential.providers", MenuSecurityCatalog.NavRoots.APPROVISIONNEMENT),
+			grant("nav.referential.providers",
+					MenuSecurityCatalog.NavRoots.APPROVISIONNEMENT,
+					MenuSecurityCatalog.NavRoots.STOCK),
 			grant("nav.referential.batches",
 					MenuSecurityCatalog.NavRoots.APPROVISIONNEMENT,
 					MenuSecurityCatalog.NavRoots.STOCK),

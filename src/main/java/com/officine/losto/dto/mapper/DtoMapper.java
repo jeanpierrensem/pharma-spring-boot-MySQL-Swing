@@ -375,6 +375,7 @@ public class DtoMapper {
                 .address(e.getAddress())
                 .phoneNumber(e.getPhoneNumber())
                 .email(e.getEmail())
+                .leadTimeDays(e.getLeadTimeDays())
                 .build();
     }
 
@@ -394,6 +395,9 @@ public class DtoMapper {
         }
         if (dto.getEmail() != null) {
             e.setEmail(dto.getEmail());
+        }
+        if (dto.getLeadTimeDays() != null) {
+            e.setLeadTimeDays(dto.getLeadTimeDays());
         }
         return e;
     }

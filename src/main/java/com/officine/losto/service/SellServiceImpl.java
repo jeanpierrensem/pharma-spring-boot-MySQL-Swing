@@ -12,14 +12,15 @@ import java.util.*;
 @Service
 public class SellServiceImpl implements SellService {
     private final SellRepo sellRepo;
+    private final com.officine.losto.s7.stocks.lots.SaleStockService saleStockService;
 
-    public SellServiceImpl(SellRepo sellRepo) {
+    public SellServiceImpl(SellRepo sellRepo, com.officine.losto.s7.stocks.lots.SaleStockService saleStockService) {
         this.sellRepo = sellRepo;
+        this.saleStockService = saleStockService;
     }
 
     /**
-     * Règles minimales. Phase 2 (stock) : alimenter {@code mouvement_stock} / sortie
-     * {@code stock_pdv} à partir du ticket (réf. type SELL, id = vente) — non implémenté ici.
+     * Règles minimales. La sortie de stock (lots FEFO, mouvements) est faite à la création du ticket.
      */
     private static void validateSell(Sell s) {
         if (s.getLignes() == null || s.getLignes().isEmpty()) {
@@ -54,7 +55,10 @@ public class SellServiceImpl implements SellService {
     @Transactional
     public Sell save(Sell sell) {
         validateSell(sell);
-        return sellRepo.save(sell);
+        Sell saved = sellRepo.save(sell);
+        // Création du ticket : sortie de stock avec choix automatique des lots (FEFO).
+        saleStockService.applyFefo(saved);
+        return saved;
     }
 
     @Override
@@ -62,6 +66,25 @@ public class SellServiceImpl implements SellService {
     public Sell update(Sell sell) {
         validateSell(sell);
         return sellRepo.save(sell);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public boolean isRefunded(long id) {
+        return sellRepo.findById(id)
+                .map(s -> com.officine.losto.s7.stocks.lots.SaleStockService.isRefundMode(s.getPaymentMode()))
+                .orElse(false);
+    }
+
+    @Override
+    @Transactional
+    public Sell updateRestocking(Sell sell, boolean wasRefunded) {
+        validateSell(sell);
+        Sell saved = sellRepo.save(sell);
+        if (!wasRefunded && com.officine.losto.s7.stocks.lots.SaleStockService.isRefundMode(saved.getPaymentMode())) {
+            saleStockService.restockRefund(saved);
+        }
+        return saved;
     }
 
     @Override

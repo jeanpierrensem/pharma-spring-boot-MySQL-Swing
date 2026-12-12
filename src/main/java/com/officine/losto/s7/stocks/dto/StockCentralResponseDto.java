@@ -19,6 +19,10 @@ public class StockCentralResponseDto {
 	private Long productId;
 	private Long batchId;
 	private String batchNumber;
+	/** Date limite d'utilisation du lot (sert au tri FEFO côté client). */
+	private java.time.LocalDate expiredDate;
+	/** Fournisseur du lot (filtre des retours fournisseur). */
+	private Long providerId;
 	private Integer qteDisponible;
 	private BigDecimal costPrice;
 	private BigDecimal sellPrice;

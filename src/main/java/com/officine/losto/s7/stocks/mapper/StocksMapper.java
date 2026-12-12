@@ -27,6 +27,8 @@ public class StocksMapper {
 				.productId(s.getProduct() != null ? s.getProduct().getId() : null)
 				.batchId(s.getBatch() != null ? s.getBatch().getId() : null)
 				.batchNumber(s.getBatch() != null ? s.getBatch().getNumber() : null)
+				.expiredDate(s.getBatch() != null ? s.getBatch().getExpiredDate() : null)
+				.providerId(s.getBatch() != null && s.getBatch().getProvider() != null ? s.getBatch().getProvider().getId() : null)
 				.qteDisponible(s.getQteDisponible())
 				.costPrice(cost)
 				.sellPrice(sell)

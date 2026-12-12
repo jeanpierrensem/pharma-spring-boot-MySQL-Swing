@@ -28,4 +28,8 @@ public interface StockPdvRepository extends JpaRepository<StockPdv, Long> {
 			""")
 	Integer sumQteDisponibleByProductAndSite(
 			@Param("productId") Long productId, @Param("siteId") Long siteId);
+
+	/** Stock disponible cumulé par produit : [productId, quantité]. */
+	@Query("select sp.product.id, coalesce(sum(sp.qteDisponible), 0) from StockPdv sp group by sp.product.id")
+	List<Object[]> totalsByProduct();
 }

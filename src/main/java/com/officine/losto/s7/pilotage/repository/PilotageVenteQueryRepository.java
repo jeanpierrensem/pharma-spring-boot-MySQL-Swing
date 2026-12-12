@@ -53,6 +53,24 @@ public interface PilotageVenteQueryRepository extends Repository<Sell, Long> {
 	List<Object[]> aggregateProduits(@Param("from") LocalDate from, @Param("to") LocalDate to,
 			@Param("siteId") Long siteId);
 
+	/**
+	 * CA, quantité et coût par produit (tickets remboursés exclus) pour la classification ABC.
+	 * Coût = quantité × {@code unitCostAtSale} (0 si inconnu).
+	 */
+	@Query("""
+			select p.id, p.name,
+				sum(sd.price * sd.quantity * (100 - sd.discount) / 100),
+				sum(sd.quantity),
+				sum(sd.quantity * coalesce(sd.unitCostAtSale, cast(0 as bigdecimal)))
+			from Sell s join s.lignes sd join sd.product p
+			where s.dateVente between :from and :to
+				and (:siteId is null or s.site.id = :siteId)
+				and (s.paymentMode is null or lower(s.paymentMode) <> 'remboursement')
+			group by p.id, p.name
+			""")
+	List<Object[]> aggregateProduitsAvecCout(@Param("from") LocalDate from, @Param("to") LocalDate to,
+			@Param("siteId") Long siteId);
+
 	@Query("""
 			select month(s.dateVente), sum(sd.price * sd.quantity * (100 - sd.discount) / 100)
 			from Sell s join s.lignes sd

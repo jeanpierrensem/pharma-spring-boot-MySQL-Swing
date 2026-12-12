@@ -13,4 +13,5 @@ public class ProviderResponseDto {
     private String address;
     private String phoneNumber;
     private String email;
+    private Integer leadTimeDays;
 }

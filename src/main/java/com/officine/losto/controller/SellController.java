@@ -71,7 +71,8 @@ public class SellController {
     @PutMapping
     public SellResponseDto update(
             @Validated({ValidationGroups.OnUpdate.class, Default.class}) @RequestBody SellRequestDto dto) {
-        return dtoMapper.toSellResponse(sellService.update(dtoMapper.mergeSell(dto)));
+        boolean wasRefunded = sellService.isRefunded(dto.getId());
+        return dtoMapper.toSellResponse(sellService.updateRestocking(dtoMapper.mergeSell(dto), wasRefunded));
     }
 
     @DeleteMapping("/{id}")
